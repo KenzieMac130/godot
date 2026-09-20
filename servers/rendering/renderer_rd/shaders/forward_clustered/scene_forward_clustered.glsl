@@ -2855,6 +2855,10 @@ void fragment_shader(in SceneData scene_data) {
 #ifdef LIGHT_ANISOTROPY_USED
 						binormal, tangent, anisotropy,
 #endif
+#ifndef MICRO_SHADOWS_DISABLED
+						ao,
+						micro_shadows,
+#endif
 						diffuse_light, direct_specular_light);
 			}
 		}
@@ -2915,6 +2919,10 @@ void fragment_shader(in SceneData scene_data) {
 #endif // LIGHT_CLEARCOAT_USED
 #ifdef LIGHT_ANISOTROPY_USED
 						binormal, tangent, anisotropy,
+#endif
+#ifndef MICRO_SHADOWS_DISABLED
+						ao,
+						micro_shadows,
 #endif
 						diffuse_light, direct_specular_light);
 			}

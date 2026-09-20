@@ -481,6 +481,10 @@ void light_process_omni(uint idx, vec3 vertex, hvec3 eye_vec, hvec3 normal, vec3
 #ifdef LIGHT_ANISOTROPY_USED
 		hvec3 binormal, hvec3 tangent, half anisotropy,
 #endif
+#ifndef MICRO_SHADOWS_DISABLED
+		half ao,
+		half micro_shadows_opacity,
+#endif
 		inout hvec3 diffuse_light, inout hvec3 specular_light) {
 
 	// Omni light attenuation.
@@ -625,6 +629,12 @@ void light_process_omni(uint idx, vec3 vertex, hvec3 eye_vec, hvec3 normal, vec3
 			depth = 1.0 - depth;
 			shadow = mix(half(1.0), sample_omni_pcf_shadow(shadow_atlas, omni_lights.data[idx].soft_shadow_scale / shadow_sample.z, pos, uv_rect, flip_offset, depth, taa_frame_count), half(omni_lights.data[idx].shadow_opacity));
 		}
+#ifndef MICRO_SHADOWS_DISABLED
+		half aperture = 2.0 * ao * ao;
+		half microshadow = clamp(abs(dot(normal, normalize(light_rel_vec))) + aperture - 1.0, 0.0, 1.0);
+		microshadow = mix(1.0, microshadow, micro_shadows_opacity * omni_lights.data[idx].shadow_opacity);
+		shadow *= microshadow;
+#endif // MICRO_SHADOWS_DISABLED
 	}
 #endif
 
@@ -782,6 +792,10 @@ void light_process_spot(uint idx, vec3 vertex, hvec3 eye_vec, hvec3 normal, vec3
 #ifdef LIGHT_ANISOTROPY_USED
 		hvec3 binormal, hvec3 tangent, half anisotropy,
 #endif
+#ifndef MICRO_SHADOWS_DISABLED
+		half ao,
+		half micro_shadows_opacity,
+#endif
 		inout hvec3 diffuse_light,
 		inout hvec3 specular_light) {
 
@@ -879,6 +893,12 @@ void light_process_spot(uint idx, vec3 vertex, hvec3 eye_vec, hvec3 normal, vec3
 			vec3 shadow_uv = vec3(splane.xy * spot_lights.data[idx].atlas_rect.zw + spot_lights.data[idx].atlas_rect.xy, splane.z);
 			shadow = mix(half(1.0), sample_pcf_shadow(shadow_atlas, spot_lights.data[idx].soft_shadow_scale * scene_data_block.data.shadow_atlas_pixel_size, shadow_uv, taa_frame_count), half(spot_lights.data[idx].shadow_opacity));
 		}
+#ifndef MICRO_SHADOWS_DISABLED
+			half aperture = 2.0 * ao * ao;
+			half microshadow = clamp(abs(dot(normal, light_rel_vec_norm)) + aperture - 1.0, 0.0, 1.0);
+			microshadow = mix(1.0, microshadow, micro_shadows_opacity * spot_lights.data[idx].shadow_opacity);
+			shadow *= microshadow;
+#endif // MICRO_SHADOWS_DISABLED
 	}
 #endif // SHADOWS_DISABLED
 
