@@ -235,6 +235,7 @@ protected:
 public:
 	void set_shadow_mode(ShadowMode p_mode);
 	ShadowMode get_shadow_mode() const;
+	PackedStringArray get_configuration_warnings() const override; 
 
 	OmniLight3D();
 };
